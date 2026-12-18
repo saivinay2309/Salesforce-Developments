@@ -1,0 +1,3 @@
+<CustomObject xmlns="http://soap.sforce.com/2006/04/metadata">
+<label>Credit Rule</label><pluralLabel>Credit Rules</pluralLabel><visibility>Public</visibility>
+</CustomObject>
