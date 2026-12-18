@@ -1,0 +1,11 @@
+<template>
+    <lightning-card title="Clinic slot finder">
+        <div class="slds-p-around_medium">
+            <p class="slds-m-bottom_medium">A doctor is away. Find the first available 30-minute visit at or after the requested time. Openings today are 09:00, 10:30, 13:00 and 15:00.</p>
+            <label>Earliest arrival
+                <select class="slds-select" onchange={handleChange}><option value="600">10:00</option><option value="540">09:00</option><option value="660">11:00</option><option value="840">14:00</option><option value="960">16:00</option></select>
+            </label>
+            <p class="slds-text-heading_small slds-m-top_medium" aria-live="polite">{result}</p>
+        </div>
+    </lightning-card>
+</template>
