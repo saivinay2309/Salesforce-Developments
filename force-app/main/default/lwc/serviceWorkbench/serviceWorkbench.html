@@ -1,0 +1,13 @@
+<template>
+    <lightning-card title="Service Cloud practice console">
+        <div class="slds-p-around_medium">
+            <lightning-combobox label="Scenario" value={selected} options={options} onchange={selectLab}></lightning-combobox>
+            <lightning-input label={label} value={sample} onchange={editSample}></lightning-input>
+            <div class="slds-box slds-m-top_medium" aria-live="polite">
+                <h2 class="slds-text-heading_small">{outcome}</h2>
+                <p>{detail}</p>
+            </div>
+            <p>Simulation only. Use fictional inputs.</p>
+        </div>
+    </lightning-card>
+</template>
