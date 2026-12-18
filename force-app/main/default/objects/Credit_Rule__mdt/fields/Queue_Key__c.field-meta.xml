@@ -1,0 +1,3 @@
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+<fullName>Queue_Key__c</fullName><fieldManageability>DeveloperControlled</fieldManageability><label>Queue developer name</label><length>80</length><type>Text</type>
+</CustomField>
