@@ -1,0 +1,26 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Salesforce Mini Labs</title>
+<style>body{background:#eff4fa;color:#123153;font:16px/1.55 system-ui;margin:7vw auto;padding:0 5%;max-width:1060px}main{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,285px),1fr));gap:16px}article{background:white;padding:24px;border-radius:18px;display:flex;flex-direction:column}b{color:#126c68;letter-spacing:2px;font-size:12px}h1{font-size:clamp(32px,5vw,58px);letter-spacing:-2px;margin:8px 0}h2{margin:10px 0 0}p{flex:1}select,output{display:block;width:100%;padding:12px;font:inherit;border:1px solid #cad6e4;border-radius:8px;background:white;color:inherit;box-sizing:border-box;margin-top:8px}output{background:#dcf6ed;color:#105750;font-weight:650;border:none;margin-top:18px}footer{margin-top:25px}</style>
+<b>HARI MOHAN SAI VINAY MAVURI</b><h1>Salesforce Mini Labs</h1>Change any selection to see the recommendation.<br><br><main><article><b>01 / HEALTHCARE</b><h2>Clinic slot finder</h2><p>A doctor is away. Find the first available 30-minute visit at or after the requested time. Openings today are 09:00, 10:30, 13:00 and 15:00.</p><label>Earliest arrival<select data-rule="matchSlot"><option value="600">10:00</option><option value="540">09:00</option><option value="660">11:00</option><option value="840">14:00</option><option value="960">16:00</option></select></label><output></output></article><article><b>02 / SERVICE</b><h2>Case response clock</h2><p>Flag unanswered cases two hours before an eight-hour deadline. This example counts elapsed hours, including nights and weekends.</p><label>Hours since opening<select data-rule="caseQueue"><option value="6">6 h</option><option value="1">1 h</option><option value="5">5 h</option><option value="7">7 h</option><option value="8">8 h</option><option value="12">12 h</option></select></label><output></output></article><article><b>03 / SALES</b><h2>Discount advisor</h2><p>Check who should review a quote. Reps can offer up to 10% off and managers can review up to 20%. Larger discounts go to a director.</p><label>Discount requested<select data-rule="dealReview"><option value="15">15%</option><option value="0">0%</option><option value="10">10%</option><option value="20">20%</option><option value="25">25%</option><option value="35">35%</option></select></label><output></output></article></main><footer>Offline demo · Fictional data · No records are changed</footer><script>// All times are minutes after midnight in one facility's local day.
+function matchSlot(start) {
+    const slots = [540, 630, 780, 900];
+    const next = slots.find(time => time >= start);
+    return next === undefined ? 'Waitlist • no later slot today' :
+        'Next opening • ' + Math.floor(next / 60) + ':' + String(next % 60).padStart(2,'0');
+}
+
+function caseQueue(hours) {
+    if (hours >= 8) return 'Escalate • response due';
+    if (hours >= 6) return 'At risk • ' + (8-hours) + 'h left';
+    return 'On track • ' + (8-hours) + 'h left';
+}
+
+function dealReview(discount) {
+    if (discount > 20) return 'Director review';
+    return discount > 10 ? 'Manager review' : 'Within rep authority';
+}
+
+for(const el of document.querySelectorAll('select')){
+ const render=()=>el.closest('article').querySelector('output').textContent=({matchSlot,caseQueue,dealReview})[el.dataset.rule](Number(el.value));
+ el.onchange=render;render();
+}
+</script></html>

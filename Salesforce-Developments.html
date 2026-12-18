@@ -1,0 +1,124 @@
+<!DOCTYPE html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>Salesforce Developments</title>
+<style>*{box-sizing:border-box}body{margin:0;background:#f1f5fa;color:#153355;font:17px/1.5 Arial,sans-serif}header{background:#112e50;color:white;padding:22px 5%;display:flex;justify-content:space-between;align-items:center}main{max-width:1110px;width:90%;margin:36px auto}small,b{font-size:13px;letter-spacing:1.6px;font-weight:700}small{color:#087265}h1{margin:10px 0;font-size:40px;letter-spacing:-1px}h2{margin:12px 0;font-size:27px}section{display:grid;grid-template-columns:1fr 1fr;gap:20px;margin:28px 0}article,aside{padding:28px;background:white;border:1px solid #d6e0ec;border-radius:16px;overflow-wrap:anywhere}aside{background:#dff5ee;border-color:#b4e4d5}input,select,button{font:inherit;padding:11px 14px;border:1px solid #aec2d6;border-radius:8px;background:white;color:inherit;max-width:100%}input{display:block;width:100%;margin:10px 0 18px}button{cursor:pointer;color:#115aa1;font-size:15px}nav{display:flex;justify-content:space-between;gap:10px;align-items:center}footer{font-size:14px;color:#47617d;margin-top:24px}p{margin:8px 0}#rules{margin-top:18px;font-size:15px;color:#305771}@media(max-width:720px){section{grid-template-columns:1fr}header,nav{flex-wrap:wrap}h1{font-size:30px}main{margin:20px auto}}</style>
+<header><strong>Salesforce Developments</strong><b>OFFLINE DEMO &nbsp; / &nbsp; FICTIONAL DATA</b></header>
+<main><nav><small id="index"></small><select aria-label="Choose project" id="picker"></select></nav>
+<h1 id="title"></h1><p id="goal"></p>
+<section><article><label><span id="label"></span><input id="sample"></label><button id="other">Try alternate input</button> <button id="reset">Reset</button></article>
+<aside aria-live="polite"><small>RESULT</small><h2 id="result"></h2><p id="detail"></p></aside></section>
+<article><small>IMPLEMENTATION NOTES</small><p id="notes"></p><div id="rules"></div></article>
+<footer>Hari Mohan Sai Vinay Mavuri &nbsp; / &nbsp; Interactive portfolio &nbsp; · &nbsp; No records changed</footer></main>
+<script>// All times are minutes after midnight in one facility's local day.
+function matchSlot(start) {
+    const slots = [540, 630, 780, 900];
+    const next = slots.find(time => time >= start);
+    return next === undefined ? 'Waitlist • no later slot today' :
+        'Next opening • ' + Math.floor(next / 60) + ':' + String(next % 60).padStart(2,'0');
+}
+
+function caseQueue(hours) {
+    if (hours >= 8) return 'Escalate • response due';
+    if (hours >= 6) return 'At risk • ' + (8-hours) + 'h left';
+    return 'On track • ' + (8-hours) + 'h left';
+}
+
+function dealReview(discount) {
+    if (discount > 20) return 'Director review';
+    return discount > 10 ? 'Manager review' : 'Within rep authority';
+}
+// Independent fixtures for an offline training console.
+const routes = { Billing: 'Billing support', Repair: 'Technical support' };
+const tiers = [{max:500,queue:'Team lead'}, {max:2000,queue:'Service manager'}, {max:Infinity,queue:'Director'}];
+const contacts = [
+    ['Ari Lee','ari@example.com','2025550101'],
+    ['Sam Lee','sam@example.com','2025550101'],
+    ['Jo Ray','jo@example.com','2025550112']
+];
+const articles = [
+    ['password reset sign login','KB-101 · Restore account access'],
+    ['invoice billing charge payment','KB-204 · Review a charge'],
+    ['tracking delivery shipment','KB-305 · Track a shipment']
+];
+function decide(id,value) {
+    const raw = String(value).trim();
+    const q = raw.toLowerCase();
+    if (!q) return ['Input required','Enter a sample value.'];
+    const n = Number(raw);
+    if ([4,5,7].includes(id) && (!Number.isFinite(n) || n < 0))
+        return ['Invalid number','Use a non-negative number.'];
+    switch (id) {
+        case 1: {
+            const [topic, priority] = raw.split('/');
+            const key = Object.keys(routes).find(k=>k.toLowerCase()===topic.trim().toLowerCase());
+            return [priority?.trim().toLowerCase()==='high' ? 'Urgent support' : routes[key] || 'General support',
+                'Queue recommendation only. Confirm ownership before routing.'];
+        }
+        case 2: {
+            const flag = ['claim prize','free gift','bulk offer'].find(term=>q.includes(term));
+            return flag ? ['Manual review','Matched phrase “'+flag+'”. Retain the email.'] : ['Continue intake','No configured phrase matched.'];
+        }
+        case 3: {
+            const digits=q.replace(/\D/g,'');
+            const hits=contacts.filter(([name,email,phone])=>name.toLowerCase().includes(q)||email.includes(q)||
+                (digits.length>=7 && phone.endsWith(digits.slice(-10))));
+            return [hits.length+(hits.length===1?' possible contact':' possible contacts'),hits.map(c=>c[0]+' · '+c[1]).join(' / ')||'Check the caller details.'];
+        }
+        case 4: {
+            if (Math.abs(n*100-Math.round(n*100))>0.000001) return ["Invalid precision","Use up to two decimal places."];
+            const tier=tiers.find(t=>n<=t.max);
+            return [tier.queue,'Credit request • '+n+' units. '+(isFinite(tier.max)?'Tier limit '+tier.max+'.':'Above 2000 units.')+' No approval submitted.'];
+        }
+        case 5: {
+            const left=480-n;
+            return [left<=0?'Escalate':left<=120?'At risk':'On track',Math.abs(left)+' min '+(left<0?'overdue':'remaining')+' on the first response clock.'];
+        }
+        case 6: {
+            const key=q.replace(/[^a-z0-9]/g,'');
+            return key==='a17invoicecopy' ? ['Review case C-104','Same contact reference and normalized subject. Compare both histories before merging.'] :
+            ['No exact match','Keep separate pending review.'];
+        }
+        case 7: {
+            if (!Number.isInteger(n)||n<100||n>599) return ['Invalid status','Enter an HTTP status from 100 to 599.'];
+            return n>=200&&n<300?['Success','Record the response.']:n===429||n>=500?['Retry candidate','Check Retry-After and idempotency before retrying.']:['Review response','Do not retry automatically.'];
+        }
+        case 8: {
+            const safe=raw.replace(/(bearer\s+|token=)\S+/gi,'$1[hidden]').replace(/\S+@\S+/g,'[email]');
+            return [q.includes('timeout')?'Integration timeout':'Application event',safe];
+        }
+        case 9: {
+            const [issue,action]=raw.split('|');
+            return ['Draft for review','Customer reports '+issue.trim()+'. Next step: '+(action?.trim()||'ask for details')+'.'];
+        }
+        case 10: {
+            const words=new Set(q.match(/[a-z]+/g)||[]);
+            const ranked=articles.map(([terms,title])=>({title,score:terms.split(' ').filter(t=>words.has(t)).length})).filter(a=>a.score).sort((a,b)=>b.score-a.score);
+            return [ranked[0]?.title||'No suggestion',ranked.length?ranked[0].score+' matching terms. Verify article relevance.':'Try a more specific search.'];
+        }
+        default: throw new Error('Unknown lab');
+    }
+}
+
+const labs=[["Case routing", "Topic / priority", "Repair / high", "Billing / normal", "Direct urgent requests to the priority queue before checking the topic.", "Unknown topics fall back to general support. Connect to validated queues before assigning cases."], ["Email intake", "Email subject", "Claim prize today", "Request a repair", "Flag phrases for human review before creating extra work for agents.", "A phrase match can be a false positive. The demo never deletes or blocks email."], ["Caller lookup", "Name, phone or email", "+1 202-555-0101", "jo@example.com", "Identify ambiguous callers before associating a contact with a call.", "Searches three sample contacts locally. No CTI connection or identity verification."], ["Credit approval routing", "Credit amount in units", "1250", "2000.01", "Choose a reviewer using different values on Custom Metadata records.", "Apex returns a queue key for Flow. The demo mirrors sample tiers locally and never submits an approval."], ["First response SLA", "Elapsed minutes", "415", "481", "Warn agents two hours before an eight-hour response deadline.", "Elapsed time only. Business hours, pauses and holidays require entitlement configuration."], ["Duplicate case review", "Contact ID | subject", "A17 | Invoice copy", "A18 | Invoice copy", "Compare a normalized contact and subject with an existing support case.", "A match is a review prompt. Check both histories and permissions before any merge."], ["API response handling", "HTTP status", "429", "201", "Separate retry candidates from successful and non-retryable responses.", "No callouts are sent. Production retries need a limit, delay and protection against duplicate writes."], ["Log redaction", "Synthetic event", "Timeout token=demo123", "Error test@example.com", "Mask sample identifiers before displaying an event to a support analyst.", "Only simple email and token patterns are covered. No log storage. Never paste real secrets."], ["Case handoff draft", "Issue | next action", "a late shipment | check tracking", "a billing issue | review invoice", "Turn a short case note into a draft for the next agent.", "Deterministic template. No AI service or outbound messaging is connected."], ["Knowledge search", "Search keywords", "password reset", "invoice payment", "Rank three sample articles by the number of matching words.", "Exact keyword ranking only. Confirm article visibility and relevance before sharing."], ["Clinic slot finder", "Arrival in minutes after midnight", "600", "960", "Find the first remaining appointment at or after arrival.", "One fictional day and four fixed openings. No booking."], ["Case response clock", "Elapsed hours", "6", "8", "Show the remaining time in hours to a support agent.", "Simplified companion to the minute-based SLA lab. No background monitoring."], ["Discount advisor", "Discount percentage", "15", "25", "Identify the reviewer for a proposed discount.", "The separate DiscountRoute Apex action accepts percentages from 0 to 100. No approval is submitted."]]
+const el=id=>document.getElementById(id);
+let id;
+labs.forEach(([name],i)=>el('picker').add(new Option((i+1)+' · '+name,i+1)));
+function render(){
+ const v=el('sample').value.trim(),n=Number(v);
+ let pair;
+ if(id<=10) pair=decide(id,v);
+ else if(!v||!Number.isFinite(n)||n<0||(id===11&&n>=1440)||(id===13&&n>100)) pair=['Check the input','Enter a valid value.'];
+ else pair=[[matchSlot,caseQueue,dealReview][id-11](n),'Based on the selected sample value.'];
+ el('result').textContent=pair[0];el('detail').textContent=pair[1];
+}
+function show(){
+ id=Number(location.hash.slice(1));if(!Number.isInteger(id)||id<1||id>13)id=4;
+ const row=labs[id-1];el('picker').value=id;
+ el('index').textContent='LAB '+String(id).padStart(2,'0')+' / 13';
+ ['title','label','goal','notes'].forEach((k,i)=>el(k).textContent=row[[0,1,4,5][i]]);
+ el('rules').textContent=id===4?'Minimum units   •   0 → Team lead     /     500.01 → Service manager     /     2000.01 → Director':'';
+ el('sample').value=row[2];render();
+}
+el('picker').onchange=e=>location.hash=e.target.value;
+el('sample').oninput=render;
+el('other').onclick=()=>{el('sample').value=labs[id-1][3];render()};
+el('reset').onclick=show;window.onhashchange=show;show();
+</script></html>
